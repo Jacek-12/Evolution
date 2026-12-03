@@ -4,6 +4,11 @@ class Spieler(Enum):
   SPIELER_A = "Spieler_A"
   SPIELER_B = "Spieler_B"
 
+class Spielzustaende(Enum):
+  UNENTSCHIEDEN = "Unentschieden"
+  LAUFEND = "Laufend"
+  GEWONNEN = "Gewonnen"
+
 class VierGewinnt:
   spielbrett = [
     [None, None, None, None, None, None], 
@@ -15,10 +20,12 @@ class VierGewinnt:
     [None, None, None, None, None, None]
   ]
 
+  spielzustand = Spielzustaende.LAUFEND
   spieler = Spieler.SPIELER_A
 
   def ziehe(self, spalte: int):
-    # Prüfen, ob das Spiel nicht schon vorbei ist.
+    if self.spielzustand != Spielzustaende.LAUFEND:
+      raise RuntimeError("Das Spiel läuft nicht mehr.")
 
     if spalte < 0 or spalte > 6:
       raise ValueError("Der Parameter spalte muss zwischen 0 und 6 sein.")
@@ -26,11 +33,74 @@ class VierGewinnt:
     if None not in self.spielbrett[spalte]:
       raise ValueError(f"Die Spalte {spalte} ist voll.")
 
-    self.spielbrett[spalte][self.spielbrett[spalte].index(None)] = self.spieler
+    position = (spalte, self.spielbrett[spalte].index(None))
 
-    if self.spieler == Spieler.SPIELER_A:
-      self.spieler = Spieler.SPIELER_B
-    else:
-      self.spieler = Spieler.SPIELER_A
+    self.spielbrett[position[0]][position[1]] = self.spieler
 
-  # Spielzustand Prüfen Gewinner, Unentschieden ...
+    hintereinander = [0, 0, 0, 0]
+
+    # Horizontal testen
+    for i in range(3):
+      if self.spielbrett[position[0]+i+1][position[1]] == self.spieler:
+        hintereinander[0] += 1
+      else:
+        break
+
+    for i in range(3):
+      if self.spielbrett[position[0]-i-1][position[1]] == self.spieler:
+        hintereinander[0] += 1
+      else:
+        break
+
+    # Vertikal testen
+    for i in range(3):
+      if self.spielbrett[position[0]][position[1]+i+1] == self.spieler:
+        hintereinander[1] += 1
+      else:
+        break
+
+    for i in range(3):
+      if self.spielbrett[position[0]][position[1]-i-1] == self.spieler:
+        hintereinander[1] += 1
+      else:
+        break
+
+    # Diagonal testen (-3, -3) -> (+3, +3)
+    for i in range(3):
+      if self.spielbrett[position[0]+i+1][position[1]+i+1] == self.spieler:
+        hintereinander[2] += 1
+      else:
+        break
+
+    for i in range(3):
+      if self.spielbrett[position[0]-i-1][position[1]-i-1] == self.spieler:
+        hintereinander[2] += 1
+      else:
+        break
+
+    # Diagonal testen (+3, -3) -> (-3, +3)
+    for i in range(3):
+      if self.spielbrett[position[0]-i-1][position[1]+i+1] == self.spieler:
+        hintereinander[2] += 1
+      else:
+        break
+
+    for i in range(3):
+      if self.spielbrett[position[0]+i+1][position[1]-i-1] == self.spieler:
+        hintereinander[2] += 1
+      else:
+        break
+
+    for i in hintereinander:
+      if i >= 4:
+        self.spielzustand = Spielzustaende.GEWONNEN
+        break
+
+    if any(x is None for sublist in self.spielbrett for x in sublist) and not self.spielzustand == Spielzustaende.GEWONNEN:
+      self.spielzustand == Spielzustaende.UNENTSCHIEDEN
+
+    if self.spielzustand == Spielzustaende.LAUFEND:
+      if self.spieler == Spieler.SPIELER_A:
+        self.spieler = Spieler.SPIELER_B
+      else:
+        self.spieler = Spieler.SPIELER_A
