@@ -37,16 +37,29 @@ class VierGewinnt:
 
     self.spielbrett[position[0]][position[1]] = self.spieler
 
-    hintereinander = [0, 0, 0, 0]
+    self._aktualisiere_spielzustand(position)
+
+    if self.spielzustand == Spielzustaende.LAUFEND:
+      if self.spieler == Spieler.SPIELER_A:
+        self.spieler = Spieler.SPIELER_B
+      else:
+        self.spieler = Spieler.SPIELER_A
+
+  def _aktualisiere_spielzustand(self, position: tuple):
+    hintereinander = [1, 1, 1, 1]
 
     # Horizontal testen
     for i in range(3):
+      if position[0]+i+1 > 6:
+        break
       if self.spielbrett[position[0]+i+1][position[1]] == self.spieler:
         hintereinander[0] += 1
       else:
         break
 
     for i in range(3):
+      if position[0]-i-1 < 0:
+        break
       if self.spielbrett[position[0]-i-1][position[1]] == self.spieler:
         hintereinander[0] += 1
       else:
@@ -54,12 +67,16 @@ class VierGewinnt:
 
     # Vertikal testen
     for i in range(3):
+      if position[1]+i+1 > 5:
+        break
       if self.spielbrett[position[0]][position[1]+i+1] == self.spieler:
         hintereinander[1] += 1
       else:
         break
 
     for i in range(3):
+      if position[1]-i-1 < 0:
+        break
       if self.spielbrett[position[0]][position[1]-i-1] == self.spieler:
         hintereinander[1] += 1
       else:
@@ -67,12 +84,20 @@ class VierGewinnt:
 
     # Diagonal testen (-3, -3) -> (+3, +3)
     for i in range(3):
+      if position[0]+i+1 > 6:
+        break
+      if position[1]+i+1 > 5:
+        break
       if self.spielbrett[position[0]+i+1][position[1]+i+1] == self.spieler:
         hintereinander[2] += 1
       else:
         break
 
     for i in range(3):
+      if position[0]-i-1 < 0:
+        break
+      if position[1]-i-1 < 0:
+        break
       if self.spielbrett[position[0]-i-1][position[1]-i-1] == self.spieler:
         hintereinander[2] += 1
       else:
@@ -80,27 +105,29 @@ class VierGewinnt:
 
     # Diagonal testen (+3, -3) -> (-3, +3)
     for i in range(3):
+      if position[0]-i-1 < 0:
+        break
+      if position[1]+i+1 > 5:
+        break
       if self.spielbrett[position[0]-i-1][position[1]+i+1] == self.spieler:
-        hintereinander[2] += 1
+        hintereinander[3] += 1
       else:
         break
 
     for i in range(3):
+      if position[0]+i+1 > 6:
+        break
+      if position[1]-i-1 < 0:
+        break
       if self.spielbrett[position[0]+i+1][position[1]-i-1] == self.spieler:
-        hintereinander[2] += 1
+        hintereinander[3] += 1
       else:
         break
 
     for i in hintereinander:
       if i >= 4:
         self.spielzustand = Spielzustaende.GEWONNEN
-        break
+        return
 
-    if any(x is None for sublist in self.spielbrett for x in sublist) and not self.spielzustand == Spielzustaende.GEWONNEN:
+    if not any(x is None for sublist in self.spielbrett for x in sublist):
       self.spielzustand == Spielzustaende.UNENTSCHIEDEN
-
-    if self.spielzustand == Spielzustaende.LAUFEND:
-      if self.spieler == Spieler.SPIELER_A:
-        self.spieler = Spieler.SPIELER_B
-      else:
-        self.spieler = Spieler.SPIELER_A
