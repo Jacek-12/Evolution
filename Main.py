@@ -1,25 +1,19 @@
 from VierGewinnt import Spielzustaende, VierGewinnt
+from EvolutionService import EvolutionService
+import random
 
-my_game = VierGewinnt()
+def erstelle_dna():
+  anzahl_hidden_layers = random.randint(1, 3)
+  anzahl_knoten_hidden_layers = []
 
-while my_game.spielzustand == Spielzustaende.LAUFEND:
-  i = 0
-  for x in my_game.spielbrett:
-    out = str(i) + " "
-    for y in x:
-      if y == None:
-        out = out + "         "
-      else:
-        out = out + y.value
-      out = out + " < "
-    print(out)
-    i += 1
+  for i in anzahl_hidden_layers:
+    anzahl_knoten_hidden_layers.append(random.randint(10, 100))
 
-  print("")
+  anzahl_benoetigter_gewichte = 0
 
-  my_game.ziehe(int(input(f"Was will {my_game.spieler.value} ziehen (0 bis 6)? ")))
+  anzahl_benoetigter_gewichte += 6 * 7 * anzahl_knoten_hidden_layers[0]
 
-  print("")
+  for num in range(anzahl_hidden_layers - 1):
+    anzahl_benoetigter_gewichte += anzahl_knoten_hidden_layers[num] * anzahl_knoten_hidden_layers[num + 1]
 
-print(f"Spielausgang: {my_game.spielzustand.value}")
-print(f"Zuletzt gezogen: {my_game.spieler.value}")
+  anzahl_benoetigter_gewichte += 7 * anzahl_knoten_hidden_layers[-1]
