@@ -2,7 +2,7 @@ from VierGewinnt import Spielzustaende, VierGewinnt
 
 my_game = VierGewinnt()
 
-while my_game.spielzustand == Spielzustaende.LAUFEND: # Unentschieden funktioniert nicht.
+while my_game.spielzustand == Spielzustaende.LAUFEND:
   i = 0
   for x in my_game.spielbrett:
     out = str(i) + " "

@@ -130,4 +130,4 @@ class VierGewinnt:
         return
 
     if not any(x is None for sublist in self.spielbrett for x in sublist):
-      self.spielzustand == Spielzustaende.UNENTSCHIEDEN
+      self.spielzustand = Spielzustaende.UNENTSCHIEDEN
