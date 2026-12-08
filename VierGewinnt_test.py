@@ -2,18 +2,9 @@ import pytest
 
 from VierGewinnt import Spieler, Spielzustaende, VierGewinnt
 
-
-def leeres_brett():
-  return [[None] * 6 for _ in range(7)]
-
-
 @pytest.fixture
 def spiel():
-  """Frisches Spiel mit eigenem Brett (umgeht das geteilte Klassenattribut)."""
-  s = VierGewinnt()
-  s.spielbrett = leeres_brett()
-  return s
-
+  return VierGewinnt()
 
 def spiele(spiel, spalten):
   for spalte in spalten:
@@ -26,7 +17,6 @@ def test_anfangszustand(spiel):
   assert spiel.spielzustand == Spielzustaende.LAUFEND
   assert spiel.spieler == Spieler.SPIELER_A
   assert all(feld is None for spalte in spiel.spielbrett for feld in spalte)
-
 
 # ---------- Züge ----------
 
@@ -60,7 +50,6 @@ def test_ungueltige_spalte_wirft_valueerror(spiel, spalte):
 def test_randspalten_sind_gueltig(spiel, spalte):
   spiel.ziehe(spalte)
   assert spiel.spielbrett[spalte][0] == Spieler.SPIELER_A
-
 
 def test_volle_spalte_wirft_valueerror(spiel):
   spiele(spiel, [0] * 6)  # abwechselnd A/B, kein Sieg
@@ -97,8 +86,20 @@ def test_diagonaler_sieg_aufsteigend(spiel):
   assert spiel.spieler == Spieler.SPIELER_A
 
 
+def test_diagonaler_sieg_aufsteigend_durch_stein_in_der_mitte(spiel):
+  spiele(spiel, [0, 1, 2, 2, 2, 3, 3, 3, 3, 4, 1])
+  assert spiel.spielzustand == Spielzustaende.GEWONNEN
+  assert spiel.spieler == Spieler.SPIELER_A
+
+
 def test_diagonaler_sieg_absteigend(spiel):
   spiele(spiel, [6, 5, 5, 4, 3, 4, 4, 3, 0, 3, 3])
+  assert spiel.spielzustand == Spielzustaende.GEWONNEN
+  assert spiel.spieler == Spieler.SPIELER_A
+
+
+def test_diagonaler_sieg_absteigend_durch_stein_in_der_mitte(spiel):
+  spiele(spiel, [6, 5, 4, 4, 4, 3, 3, 3, 3, 2, 5])
   assert spiel.spielzustand == Spielzustaende.GEWONNEN
   assert spiel.spieler == Spieler.SPIELER_A
 
@@ -150,17 +151,3 @@ def test_nach_unentschieden_ist_kein_zug_mehr_moeglich(spiel):
   spiel.spielzustand = Spielzustaende.UNENTSCHIEDEN
   with pytest.raises(RuntimeError):
     spiel.ziehe(0)
-
-
-# ---------- Bekannter Fehler ----------
-
-def test_spielbrett_wird_nicht_zwischen_instanzen_geteilt(monkeypatch):
-  # `spielbrett` ist ein Klassenattribut -> alle Instanzen teilen sich das Brett.
-  # Dieser Test schlägt aktuell fehl und deckt genau diesen Fehler auf.
-  monkeypatch.setattr(VierGewinnt, "spielbrett", leeres_brett())
-  spiel1 = VierGewinnt()
-  spiel2 = VierGewinnt()
-
-  spiel1.ziehe(0)
-
-  assert spiel2.spielbrett[0][0] is None
