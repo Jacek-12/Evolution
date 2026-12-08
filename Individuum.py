@@ -1,9 +1,9 @@
 import uuid
 
 class Individuum:
-  fitness: float = 0.0
-
   def __init__(self, dna: list[float], eltern_id: str | None = None):
+    self.fitness: float = 0.0
+
     if not isinstance(dna, list):
       raise TypeError("Die übergebene DNA ist keine liste.")
 

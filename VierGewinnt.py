@@ -10,18 +10,19 @@ class Spielzustaende(Enum):
   GEWONNEN = "Gewonnen"
 
 class VierGewinnt:
-  spielbrett = [
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None], 
-    [None, None, None, None, None, None]
-  ]
+  def __init__(self):
+    self.spielbrett = [
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None], 
+      [None, None, None, None, None, None]
+    ]
 
-  spielzustand = Spielzustaende.LAUFEND
-  spieler = Spieler.SPIELER_A
+    self.spielzustand = Spielzustaende.LAUFEND
+    self.spieler = Spieler.SPIELER_A
 
   def ziehe(self, spalte: int):
     if self.spielzustand != Spielzustaende.LAUFEND:
